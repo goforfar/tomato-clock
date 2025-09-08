@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>番茄时钟</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <!-- 标题栏 -->
+    <header class="header">
+      <h1>🍅 番茄时钟</h1>
+      <button id="settingsBtn" class="settings-btn" title="设置">⚙️</button>
+    </header>
+
+    <!-- 计时器显示 -->
+    <div class="timer-section">
+      <div class="timer-display">
+        <div id="timeDisplay" class="time-display">25:00</div>
+        <div id="phaseDisplay" class="phase-display">准备开始</div>
+      </div>
+      
+      <!-- 进度条 -->
+      <div class="progress-container">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+    </div>
+
+    <!-- 备注区域 -->
+    <div class="note-section">
+      <label for="noteInput" class="note-label">📝 备注：</label>
+      <div id="save-status" class="save-status" style="display: none;"></div>
+      <div class="note-input-container">
+        <textarea 
+          id="noteInput" 
+          class="note-input" 
+          placeholder="记录这个番茄钟的任务..."
+          maxlength="100"
+          rows="2"
+        ></textarea>
+        <span id="noteCounter" class="note-counter">0/100</span>
+      </div>
+    </div>
+
+    <!-- 控制按钮 -->
+    <div class="controls">
+      <button id="startFocusBtn" class="btn btn-primary">开始专注</button>
+      <button id="pauseBtn" class="btn btn-warning" style="display: none;">暂停</button>
+      <button id="resumeBtn" class="btn btn-success" style="display: none;">继续</button>
+      <button id="completeBtn" class="btn btn-complete" style="display: none;">完成</button>
+      <button id="stopBtn" class="btn btn-danger" style="display: none;">停止</button>
+    </div>
+
+    <!-- 统计信息 -->
+    <div class="stats-section">
+      <div class="stats-item">
+        <span class="stats-label">今日完成：</span>
+        <span id="todayPomodoros" class="stats-value">0</span>
+        <span class="stats-unit">个</span>
+      </div>
+      <div class="stats-item">
+        <span class="stats-label">专注时间：</span>
+        <span id="todayMinutes" class="stats-value">0</span>
+        <span class="stats-unit">分钟</span>
+      </div>
+    </div>
+
+    <!-- 操作按钮 -->
+    <div class="actions">
+      <button id="viewLogsBtn" class="btn btn-outline">📋 查看日志</button>
+      <button id="downloadBtn" class="btn btn-outline">📥 下载日志</button>
+    </div>
+
+    <!-- 设置面板 -->
+    <div id="settingsPanel" class="settings-panel" style="display: none;">
+      <div class="settings-header">
+        <h3>⚙️ 设置</h3>
+        <button id="closeSettingsBtn" class="close-btn">✕</button>
+      </div>
+      
+      <div class="settings-content">
+        <div class="setting-item">
+          <label for="focusMinutes">专注时间（分钟）：</label>
+          <input type="number" id="focusMinutes" min="1" max="60" value="25">
+        </div>
+        
+
+        
+        <div class="setting-item">
+          <label for="feishuWebhook">🤖 飞书机器人Webhook URL</label>
+          <input type="url" id="feishuWebhook" placeholder="粘贴您的飞书机器人Webhook地址...">
+          <small style="color: #718096; font-size: 12px; margin-top: 4px; display: block;">💡 在飞书群聊中添加自定义机器人获取此URL</small>
+        </div>
+        
+        <div class="setting-item">
+          <label>
+            <input type="checkbox" id="enableFeishuNotification"> 
+            <span>📢 启用飞书通知</span>
+          </label>
+        </div>
+        
+        <div class="settings-actions">
+          <button id="saveSettingsBtn" class="btn btn-primary">保存设置</button>
+          <button id="resetSettingsBtn" class="btn btn-outline">重置默认</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 日志显示面板 -->
+    <div id="logsPanel" class="logs-panel" style="display: none;">
+      <div class="logs-header">
+        <h3>📋 专注日志</h3>
+        <button id="closeLogsBtn" class="close-btn">✕</button>
+      </div>
+      
+      <div class="logs-content">
+        <div class="logs-filter">
+          <div>
+            <select id="logsFilter">
+              <option value="all">全部记录</option>
+              <option value="today">今日</option>
+              <option value="week">本周</option>
+              <option value="month">本月</option>
+              <option value="custom">自定义月份</option>
+            </select>
+            <span class="logs-count">共 <span id="logsCount">0</span> 条记录</span>
+          </div>
+          <div id="customMonthSelector" style="display: none; margin-top: 8px;">
+            <input type="month" id="customMonth" class="custom-month-input">
+            <button id="applyCustomMonth" class="btn btn-small">应用</button>
+          </div>
+        </div>
+        
+        <div class="logs-list" id="logsList">
+          <div class="logs-empty">暂无日志记录</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 快捷键提示 -->
+    <div class="shortcuts-hint">
+      <small>💡 快捷键：Ctrl+E 编辑备注</small>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
