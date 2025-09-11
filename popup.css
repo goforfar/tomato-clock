@@ -426,6 +426,288 @@ body {
   flex-direction: column;
 }
 
+/* 热力图面板 */
+.heatmap-panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(10px);
+  z-index: 1000;
+  overflow-y: auto;
+  display: none;
+  flex-direction: column;
+}
+
+/* 热力图样式 */
+.heatmap-empty {
+  text-align: center;
+  padding: 40px 0;
+  color: #a0aec0;
+  font-size: 16px;
+}
+
+.heatmap-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #4a5568;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+/* 日视图热力图 */
+.day-heatmap {
+  padding: 16px 0;
+}
+
+.hour-blocks {
+  display: flex;
+  height: 200px;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 0 8px;
+}
+
+.hour-block {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+}
+
+.hour-bar {
+  width: 100%;
+  background-color: rgba(76, 175, 80, 0.2);
+  border-radius: 4px 4px 0 0;
+  transition: height 0.3s;
+}
+
+.hour-label {
+  font-size: 10px;
+  color: #718096;
+  margin-top: 4px;
+}
+
+/* 周视图热力图 */
+.week-heatmap {
+  padding: 16px 0;
+}
+
+.week-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hour-labels {
+  display: flex;
+  margin-bottom: 4px;
+}
+
+.week-row {
+  display: flex;
+  height: 24px;
+}
+
+.week-label {
+  width: 40px;
+  font-size: 12px;
+  color: #718096;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hour-label {
+  flex: 1;
+  font-size: 10px;
+  color: #718096;
+  text-align: center;
+}
+
+.week-cell {
+  flex: 1;
+  height: 100%;
+  background-color: rgba(76, 175, 80, 0.1);
+  border-radius: 2px;
+  margin: 0 1px;
+  transition: background-color 0.3s;
+}
+
+/* 月视图样式 */
+.month-heatmap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.month-day {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background-color: rgba(76, 175, 80, 0.1);
+  cursor: default;
+}
+
+.month-day-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #4a5568;
+}
+
+.month-weekday-labels {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 4px;
+}
+
+.month-weekday {
+  text-align: center;
+  font-size: 12px;
+  color: #718096;
+  padding: 4px 0;
+}
+
+.heatmap-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.heatmap-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #2d3748;
+  margin: 0;
+}
+
+.heatmap-content {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.heatmap-controls {
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.month-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.month-selector label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #4a5568;
+}
+
+.month-selector select {
+  padding: 6px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  font-size: 14px;
+  background-color: white;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.month-selector select:hover {
+  border-color: #cbd5e0;
+}
+
+.month-selector select:focus {
+  outline: none;
+  border-color: #4299e1;
+  box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
+}
+
+.heatmap-view-selector {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.date-selector {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.date-input {
+  padding: 6px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.apply-btn {
+  padding: 6px 12px;
+  background-color: #4299e1;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.apply-btn:hover {
+  background-color: #3182ce;
+}
+
+.view-btn {
+  padding: 8px 16px;
+  border: 1px solid #e2e8f0;
+  background-color: #f7fafc;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #4a5568;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.view-btn.active {
+  background-color: #4299e1;
+  color: white;
+  border-color: #4299e1;
+}
+
+.heatmap-container {
+  background-color: #f7fafc;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  min-height: 300px;
+}
+
+.heatmap-view {
+  display: none;
+}
+
+.heatmap-view.active {
+  display: block;
+}
+
 .logs-header {
   display: flex;
   justify-content: space-between;

@@ -229,8 +229,26 @@ function keepServiceWorkerAlive() {
   }, 25000);
 }
 
-// 启动时开始保持活跃
+// 启动时开始保持活跃并加载设置
 keepServiceWorkerAlive();
+
+// 确保每次Service Worker启动时都加载设置
+async function loadSettingsOnStartup() {
+  try {
+    const result = await chrome.storage.local.get(['settings']);
+    if (result.settings) {
+      currentState.settings = result.settings;
+      console.log('Service Worker启动时加载设置成功:', result.settings);
+    } else {
+      console.log('未找到已保存的设置，使用默认设置');
+    }
+  } catch (error) {
+    console.error('加载设置时出错:', error);
+  }
+}
+
+// 启动时加载设置
+loadSettingsOnStartup();
 
 // 处理闹钟事件
 chrome.alarms.onAlarm.addListener((alarm) => {
@@ -417,8 +435,23 @@ function updateNote(note) {
 
 // 更新设置
 async function updateSettings(settings) {
-  currentState.settings = { ...currentState.settings, ...settings };
-  await chrome.storage.local.set({ settings: currentState.settings });
+  try {
+    // 更新内存中的设置
+    currentState.settings = { ...currentState.settings, ...settings };
+    
+    // 立即持久化到存储
+    console.log('正在保存设置:', currentState.settings);
+    await chrome.storage.local.set({ settings: currentState.settings });
+    
+    // 验证保存结果
+    const result = await chrome.storage.local.get(['settings']);
+    console.log('验证设置保存结果:', result.settings);
+    
+    return { success: true };
+  } catch (error) {
+    console.error('保存设置时出错:', error);
+    return { success: false, error: error.message };
+  }
 }
 
 // 计时器完成处理

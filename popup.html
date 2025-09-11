@@ -67,9 +67,32 @@
     </div>
 
     <!-- 操作按钮 -->
-    <div class="actions">
-      <button id="viewLogsBtn" class="btn btn-outline">📋 查看日志</button>
-      <button id="downloadBtn" class="btn btn-outline">📥 下载日志</button>
+  <div class="actions">
+    <button id="viewLogsBtn" class="btn btn-outline">📋 查看日志</button>
+    <button id="viewHeatmapBtn" class="btn btn-outline">🔥 专注热力图</button>
+    <button id="downloadBtn" class="btn btn-outline">📥 下载日志</button>
+  </div>
+
+    <!-- 热力图面板 -->
+    <div id="heatmapPanel" class="heatmap-panel" style="display: none;">
+      <div class="heatmap-header">
+        <h3>🔥 专注热力图</h3>
+        <button id="closeHeatmapBtn" class="close-btn">✕</button>
+      </div>
+      
+      <div class="heatmap-content">
+        <div class="heatmap-controls">
+          <div class="month-selector">
+            <label for="monthSelect">选择月份：</label>
+            <select id="monthSelect">
+              <!-- 月份选项将通过JavaScript动态生成 -->
+            </select>
+          </div>
+        </div>
+        <div class="heatmap-container">
+          <div id="monthHeatmap" class="heatmap-view active"></div>
+        </div>
+      </div>
     </div>
 
     <!-- 设置面板 -->

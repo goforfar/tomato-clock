@@ -16,12 +16,17 @@ const elements = {
   todayMinutes: document.getElementById('todayMinutes'),
   downloadBtn: document.getElementById('downloadBtn'),
   viewLogsBtn: document.getElementById('viewLogsBtn'),
+  viewHeatmapBtn: document.getElementById('viewHeatmapBtn'),
   settingsBtn: document.getElementById('settingsBtn'),
   logsPanel: document.getElementById('logsPanel'),
   closeLogsBtn: document.getElementById('closeLogsBtn'),
   logsFilter: document.getElementById('logsFilter'),
   logsList: document.getElementById('logsList'),
   logsCount: document.getElementById('logsCount'),
+  heatmapPanel: document.getElementById('heatmapPanel'),
+  closeHeatmapBtn: document.getElementById('closeHeatmapBtn'),
+  monthHeatmap: document.getElementById('monthHeatmap'),
+  monthSelect: document.getElementById('monthSelect'),
   settingsPanel: document.getElementById('settingsPanel'),
   closeSettingsBtn: document.getElementById('closeSettingsBtn'),
   focusMinutes: document.getElementById('focusMinutes'),
@@ -62,44 +67,52 @@ function setupEventListeners() {
   elements.downloadBtn.addEventListener('click', downloadLogs);
   
   // 查看日志
-elements.viewLogsBtn.addEventListener('click', openLogs);
-elements.closeLogsBtn.addEventListener('click', closeLogs);
-elements.logsFilter.addEventListener('change', handleFilterChange);
-
-// 自定义月份选择
-const customMonthSelector = document.getElementById('customMonthSelector');
-const customMonth = document.getElementById('customMonth');
-const applyCustomMonth = document.getElementById('applyCustomMonth');
-
-if (customMonthSelector && customMonth && applyCustomMonth) {
-  applyCustomMonth.addEventListener('click', () => {
-    filterLogs('custom');
+  elements.viewLogsBtn.addEventListener('click', openLogs);
+  elements.closeLogsBtn.addEventListener('click', closeLogs);
+  elements.logsFilter.addEventListener('change', handleFilterChange);
+  
+  // 热力图
+  elements.viewHeatmapBtn.addEventListener('click', openHeatmap);
+  elements.closeHeatmapBtn.addEventListener('click', closeHeatmap);
+// 热力图月份选择器
+  elements.monthSelect.addEventListener('change', () => {
+    renderHeatmap();
   });
   
-  // 设置默认值为当前月份
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = (now.getMonth() + 1).toString().padStart(2, '0');
-  customMonth.value = `${year}-${month}`;
-}
+  // 自定义月份选择
+  const customMonthSelector = document.getElementById('customMonthSelector');
+  const customMonth = document.getElementById('customMonth');
+  const applyCustomMonth = document.getElementById('applyCustomMonth');
 
-// 特定日期选择
-const specificDate = document.getElementById('specificDate');
-const applySpecificDate = document.getElementById('applySpecificDate');
+  if (customMonthSelector && customMonth && applyCustomMonth) {
+    applyCustomMonth.addEventListener('click', () => {
+      filterLogs('custom');
+    });
+    
+    // 设置默认值为当前月份
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = (now.getMonth() + 1).toString().padStart(2, '0');
+    customMonth.value = `${year}-${month}`;
+  }
 
-if (specificDate && applySpecificDate) {
-  // 设置默认值为今天
-  const today = new Date();
-  const todayYear = today.getFullYear();
-  const todayMonth = (today.getMonth() + 1).toString().padStart(2, '0');
-  const todayDay = today.getDate().toString().padStart(2, '0');
-  specificDate.value = `${todayYear}-${todayMonth}-${todayDay}`;
-  
-  // 添加应用按钮的点击事件
-  applySpecificDate.addEventListener('click', () => {
-    filterLogs('specific');
-  });
-}
+  // 特定日期选择
+  const specificDate = document.getElementById('specificDate');
+  const applySpecificDate = document.getElementById('applySpecificDate');
+
+  if (specificDate && applySpecificDate) {
+    // 设置默认值为今天
+    const today = new Date();
+    const todayYear = today.getFullYear();
+    const todayMonth = (today.getMonth() + 1).toString().padStart(2, '0');
+    const todayDay = today.getDate().toString().padStart(2, '0');
+    specificDate.value = `${todayYear}-${todayMonth}-${todayDay}`;
+    
+    // 添加应用按钮的点击事件
+    applySpecificDate.addEventListener('click', () => {
+      filterLogs('specific');
+    });
+  }
   
   // 设置面板
   elements.settingsBtn.addEventListener('click', openSettings);
@@ -294,11 +307,17 @@ function closeSettings() {
 // 加载设置
 async function loadSettings() {
   try {
+    console.log('正在加载设置...');
     const state = await sendMessage({ action: 'getState' });
-    if (state.settings) {
+    console.log('从后台接收到的状态:', state);
+    
+    if (state && state.settings) {
+      console.log('成功加载设置:', state.settings);
       elements.focusMinutes.value = state.settings.focusMinutes;
       elements.feishuWebhook.value = state.settings.feishuWebhook || '';
       elements.enableFeishuNotification.checked = state.settings.enableFeishuNotification || false;
+    } else {
+      console.warn('未能从后台获取设置或设置为空');
     }
   } catch (error) {
     console.error('加载设置失败:', error);
@@ -333,12 +352,23 @@ async function saveSettings() {
       return;
     }
     
-    await sendMessage({ action: 'updateSettings', settings });
-    showToast('设置已保存');
+    console.log('正在保存设置:', settings);
+    const response = await sendMessage({ action: 'updateSettings', settings });
+    
+    if (response && response.success) {
+      showToast('设置已成功保存');
+      console.log('设置保存成功');
+    } else {
+      const errorMsg = response && response.error ? response.error : '未知错误';
+      showToast(`设置保存失败: ${errorMsg}`, 'error');
+      console.error('设置保存失败:', errorMsg);
+      return;
+    }
+    
     closeSettings();
   } catch (error) {
     console.error('保存设置失败:', error);
-    showToast('保存失败', 'error');
+    showToast(`保存失败: ${error.message}`, 'error');
   }
 }
 
@@ -597,6 +627,170 @@ function showSaveStatus(message, type = 'info') {
 
 // 日志相关功能
 let allLogs = [];
+
+// 热力图相关功能
+async function openHeatmap() {
+  elements.heatmapPanel.style.display = 'flex';
+  
+  await loadLogs(); // 确保日志已加载
+  initializeMonthSelector(); // 初始化月份选择器
+  renderHeatmap(); // 显示月视图
+}
+
+function closeHeatmap() {
+  elements.heatmapPanel.style.display = 'none';
+}
+
+function renderHeatmap() {
+  if (!allLogs || allLogs.length === 0) {
+    elements.monthHeatmap.innerHTML = '<div class="heatmap-empty">暂无专注数据</div>';
+    return;
+  }
+  
+  // 只处理专注类型的日志
+  const focusLogs = allLogs.filter(log => log.type === 'focus');
+  renderMonthHeatmap(focusLogs);
+}
+
+
+
+// 周视图已移除
+
+// 初始化月份选择器
+function initializeMonthSelector() {
+  if (!allLogs || allLogs.length === 0) {
+    return;
+  }
+  
+  // 获取所有日志的月份（基于结束时间）
+  const months = new Set();
+  allLogs.forEach(log => {
+    if (log.type === 'focus') {
+      // 使用结束时间来确定月份归属
+      const endTime = new Date(log.endISO || log.endTime);
+      const monthKey = `${endTime.getFullYear()}-${String(endTime.getMonth() + 1).padStart(2, '0')}`;
+      months.add(monthKey);
+    }
+  });
+  
+  // 按时间排序
+  const sortedMonths = Array.from(months).sort().reverse();
+  
+  // 清空并重新填充选择器
+  elements.monthSelect.innerHTML = '';
+  
+  sortedMonths.forEach(monthKey => {
+    const [year, month] = monthKey.split('-');
+    const option = document.createElement('option');
+    option.value = monthKey;
+    option.textContent = `${year}年${month}月`;
+    elements.monthSelect.appendChild(option);
+  });
+  
+  // 默认选择当前月份或最新月份
+  const currentMonth = new Date();
+  const currentMonthKey = `${currentMonth.getFullYear()}-${String(currentMonth.getMonth() + 1).padStart(2, '0')}`;
+  
+  if (sortedMonths.includes(currentMonthKey)) {
+    elements.monthSelect.value = currentMonthKey;
+  } else if (sortedMonths.length > 0) {
+    elements.monthSelect.value = sortedMonths[0];
+  }
+}
+
+function renderMonthHeatmap(logs) {
+  // 获取选择的月份
+  const selectedMonth = elements.monthSelect.value;
+  if (!selectedMonth) {
+    return;
+  }
+  
+  const [year, month] = selectedMonth.split('-').map(Number);
+  
+  // 当月第一天
+  const firstDayOfMonth = new Date(year, month - 1, 1);
+  // 下月第一天
+  const firstDayOfNextMonth = new Date(year, month, 1);
+  // 当月最后一天
+  const lastDayOfMonth = new Date(firstDayOfNextMonth);
+  lastDayOfMonth.setDate(lastDayOfMonth.getDate() - 1);
+  
+  // 当月天数
+  const daysInMonth = lastDayOfMonth.getDate();
+  
+  // 当月第一天是星期几（0-6，0是周日）
+  const firstDayWeekday = firstDayOfMonth.getDay();
+  
+  // 按天统计专注时间
+  const dailyData = {};
+  for (let i = 1; i <= daysInMonth; i++) {
+    dailyData[i] = 0;
+  }
+  
+  // 筛选当月的日志（按结束时间归类）
+  const thisMonthLogs = logs.filter(log => {
+    const logDate = new Date(log.endISO || log.endTime);
+    return logDate.getFullYear() === year && logDate.getMonth() === (month - 1);
+  });
+  
+  thisMonthLogs.forEach(log => {
+    const endTime = new Date(log.endISO || log.endTime);
+    const day = endTime.getDate(); // 1-31
+    const duration = log.minutes || 0;
+    
+    dailyData[day] += duration;
+  });
+  
+  // 找出最大值，用于计算颜色深浅
+  const maxValue = Math.max(...Object.values(dailyData));
+  
+  // 生成热力图HTML
+  let html = '<div class="month-heatmap">';
+  html += `<div class="heatmap-title">${year}年${month}月专注分布</div>`;
+  
+  // 添加星期标签
+  const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+  html += '<div class="month-weekday-labels">';
+  weekdays.forEach(day => {
+    html += `<div class="month-weekday">周${day}</div>`;
+  });
+  html += '</div>';
+  
+  // 创建日历网格
+  html += '<div class="month-grid">';
+  
+  // 添加空白格子，直到月份第一天
+  for (let i = 0; i < firstDayWeekday; i++) {
+    html += '<div class="month-day" style="visibility: hidden;"></div>';
+  }
+  
+  // 添加每天的格子
+  for (let day = 1; day <= daysInMonth; day++) {
+    const value = dailyData[day];
+    const title = `${month}月${day}日: ${value}分钟`;
+    
+    let backgroundColor;
+    if (value === 0) {
+      // 没有专注时间时使用白色背景
+      backgroundColor = 'white';
+    } else {
+      // 有专注时间时使用绿色渐变
+      const intensity = maxValue > 0 ? value / maxValue : 0;
+      const alpha = Math.max(0.2, intensity);
+      backgroundColor = `rgba(76, 175, 80, ${alpha})`;
+    }
+    
+    html += `
+      <div class="month-day" style="background-color: ${backgroundColor};" title="${title}">
+        <div class="month-day-label">${day}</div>
+      </div>
+    `;
+  }
+  
+  html += '</div></div>';
+  
+  elements.monthHeatmap.innerHTML = html;
+}
 
 async function openLogs() {
   elements.logsPanel.style.display = 'block';
